@@ -99,8 +99,7 @@ class CatalogRepository(
 
     suspend fun createCategory(
         rawName: String,
-        type: CategoryType,
-        nowMillis: Long
+        type: CategoryType
     ): Result<String> {
         val cleanName = CatalogRules.normalizeAndValidateName(rawName)
             .getOrElse { return Result.failure(it) }
@@ -120,8 +119,7 @@ class CatalogRepository(
 
     suspend fun createSubcategory(
         categoryId: String,
-        rawName: String,
-        nowMillis: Long
+        rawName: String
     ): Result<String> {
         val cleanName = CatalogRules.normalizeAndValidateName(rawName)
             .getOrElse { return Result.failure(it) }

@@ -72,8 +72,7 @@ fun CategoriesScreen(
                     scope.launch {
                         repository.createCategory(
                             rawName = newCategoryName,
-                            type = selectedType,
-                            nowMillis = System.currentTimeMillis()
+                            type = selectedType
                         ).onSuccess { id ->
                             newCategoryName = ""
                             selectedCategoryId = id
@@ -133,8 +132,7 @@ fun CategoriesScreen(
                         scope.launch {
                             repository.createSubcategory(
                                 categoryId = activeCategoryId,
-                                rawName = newSubcategoryName,
-                                nowMillis = System.currentTimeMillis()
+                                rawName = newSubcategoryName
                             ).onSuccess {
                                 newSubcategoryName = ""
                                 errorMsg = null
