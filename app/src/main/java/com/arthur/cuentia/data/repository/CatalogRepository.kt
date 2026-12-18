@@ -7,12 +7,9 @@ import com.arthur.cuentia.data.local.dao.LocalSpaceDao
 import com.arthur.cuentia.data.local.dao.SubcategoryDao
 import com.arthur.cuentia.data.local.database.CuentiaDatabase
 import com.arthur.cuentia.data.local.entity.AccountEntity
-import com.arthur.cuentia.data.local.entity.CategoryEntity
 import com.arthur.cuentia.data.local.entity.LocalSpaceEntity
-import com.arthur.cuentia.data.local.entity.SubcategoryEntity
 import com.arthur.cuentia.domain.model.AccountType
 import com.arthur.cuentia.domain.model.CatalogRules
-import com.arthur.cuentia.domain.model.CategoryType
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
@@ -26,11 +23,6 @@ class CatalogRepository(
     fun observeSpaces(): Flow<List<LocalSpaceEntity>> = spaceDao.observeAll()
 
     fun observeAccounts(spaceId: String): Flow<List<AccountEntity>> = accountDao.observeBySpace(spaceId)
-
-    fun observeCategories(): Flow<List<CategoryEntity>> = categoryDao.observeAll()
-
-    fun observeSubcategories(categoryId: String): Flow<List<SubcategoryEntity>> =
-        subcategoryDao.observeByCategory(categoryId)
 
     suspend fun createSpace(rawName: String, nowMillis: Long): Result<String> {
         val validName = CatalogRules.normalizeAndValidateName(rawName).getOrElse { return Result.failure(it) }
@@ -67,7 +59,7 @@ class CatalogRepository(
         }
 
         val id = UUID.randomUUID().toString()
-        val effectiveAllowNegative = if (type == AccountType.CREDIT_CARD) false else allowNegativeBalance
+        val effectiveAllowNegative = type != AccountType.CREDIT_CARD && allowNegativeBalance
 
         db.withTransaction {
             if (setAsDefault) {
@@ -94,36 +86,4 @@ class CatalogRepository(
         return Result.success(id)
     }
 
-    suspend fun createCategory(rawName: String, type: CategoryType): Result<String> {
-        val validName = CatalogRules.normalizeAndValidateName(rawName).getOrElse { return Result.failure(it) }
-        val id = UUID.randomUUID().toString()
-        categoryDao.insert(
-            CategoryEntity(
-                id = id,
-                name = validName,
-                type = type.name,
-                isActive = true
-            )
-        )
-        return Result.success(id)
-    }
-
-    suspend fun createSubcategory(categoryId: String, rawName: String): Result<String> {
-        val validName = CatalogRules.normalizeAndValidateName(rawName).getOrElse { return Result.failure(it) }
-        val parent = categoryDao.getById(categoryId)
-            ?: return Result.failure(IllegalArgumentException("La categoría padre no existe."))
-        if (!parent.isActive) {
-            return Result.failure(IllegalStateException("No se puede crear una subcategoría en una categoría inactiva."))
-        }
-        val id = UUID.randomUUID().toString()
-        subcategoryDao.insert(
-            SubcategoryEntity(
-                id = id,
-                categoryId = categoryId,
-                name = validName,
-                isActive = true
-            )
-        )
-        return Result.success(id)
-    }
 }
