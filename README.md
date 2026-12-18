@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Finanzas personales --- especificación consolidada
 
 Documentación de diseño para una aplicación Android nativa de finanzas
@@ -24,3 +25,6 @@ conexión automática con bancos y la sincronización de movimientos bancarios
 requieren aprobación explícita independiente y no están incluidas en P0/P1.
 CSV/TXT/XLSX es obligatorio para la primera distribución P0. No implementar
 pendientes sin aprobación explícita.
+=======
+# cuentia
+>>>>>>> f92c82adc753d0bbc5cfbfa5ab1514c66a3fa398
