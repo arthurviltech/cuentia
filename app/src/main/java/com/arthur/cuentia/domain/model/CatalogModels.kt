@@ -8,6 +8,8 @@ enum class AccountType {
 }
 
 enum class CategoryType {
+    INCOME,
+    EXPENSE
 }
 
 object CatalogRules {

@@ -7,9 +7,12 @@ import com.arthur.cuentia.data.local.dao.LocalSpaceDao
 import com.arthur.cuentia.data.local.dao.SubcategoryDao
 import com.arthur.cuentia.data.local.database.CuentiaDatabase
 import com.arthur.cuentia.data.local.entity.AccountEntity
+import com.arthur.cuentia.data.local.entity.CategoryEntity
 import com.arthur.cuentia.data.local.entity.LocalSpaceEntity
+import com.arthur.cuentia.data.local.entity.SubcategoryEntity
 import com.arthur.cuentia.domain.model.AccountType
 import com.arthur.cuentia.domain.model.CatalogRules
+import com.arthur.cuentia.domain.model.CategoryType
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
@@ -86,4 +89,53 @@ class CatalogRepository(
         return Result.success(id)
     }
 
+    // Observa todas las categorías activas (puedes filtrar por tipo si lo necesitas)
+    fun observeCategories(): Flow<List<CategoryEntity>> =
+        categoryDao.observeAll()
+
+    // Observa las subcategorías activas de una categoría específica
+    fun observeSubcategories(categoryId: String): Flow<List<SubcategoryEntity>> =
+        subcategoryDao.observeActiveByCategory(categoryId)
+
+    suspend fun createCategory(
+        rawName: String,
+        type: CategoryType,
+        nowMillis: Long
+    ): Result<String> {
+        val cleanName = CatalogRules.normalizeAndValidateName(rawName)
+            .getOrElse { return Result.failure(it) }
+        val id = UUID.randomUUID().toString()
+        return runCatching {
+            categoryDao.insert(
+                CategoryEntity(
+                    id = id,
+                    name = cleanName,
+                    type = type.name,
+                    isActive = true
+                )
+            )
+            id
+        }
+    }
+
+    suspend fun createSubcategory(
+        categoryId: String,
+        rawName: String,
+        nowMillis: Long
+    ): Result<String> {
+        val cleanName = CatalogRules.normalizeAndValidateName(rawName)
+            .getOrElse { return Result.failure(it) }
+        val id = UUID.randomUUID().toString()
+        return runCatching {
+            subcategoryDao.insert(
+                SubcategoryEntity(
+                    id = id,
+                    categoryId = categoryId,
+                    name = cleanName,
+                    isActive = true
+                )
+            )
+            id
+        }
+    }
 }
