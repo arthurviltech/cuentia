@@ -2,25 +2,18 @@
 
 No hay API HTTP en P0; API remota es P2.
 
-## CSV/TXT
+## CSV
 
 Un archivo por entidad seleccionada dentro de ZIP; incluir
 `manifest.txt` con versión de formato, versión de esquema, fecha/hora,
 entidades, filtros y archivos. UTF-8, separador `;`, encabezados
 obligatorios, fecha `YYYY-MM-DD`, importe decimal con punto y sin
-símbolo monetario/separador de miles. TXT es delimitado con formato
-documentado.
-
-## XLSX
-
-Un libro por exportación, una hoja por entidad; no requiere manifest
-según decisión actual.
+símbolo monetario/separador de miles.
 
 ## Entidades
 
-Cuentas/espacios necesarios, movimientos y estados, transferencias
-relacionadas, categorías/subcategorías, presupuestos,
-personas/asignaciones, tickets/partidas, gastos
+Cuentas, movimientos y estados, transferencias
+relacionadas, categorías/subcategorías, presupuestos, tickets/partidas, gastos
 compartidos/deudas/liquidaciones, detalles de tarjetas/pagos y
 reembolsos. La exportación filtrada debe declarar o incluir dependencias
 necesarias para no romper relaciones.

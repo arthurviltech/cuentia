@@ -3,21 +3,11 @@
 Dinero: `Long` en unidades menores. Fechas: `String` ISO `YYYY-MM-DD`.
 IDs internos: `String` UUID. Todas las tablas tienen `id: String` como PK.
 
-## LocalSpace
-
-| Columna   | Tipo          | Notas        |
-|-----------|---------------|--------------|
-| id        | String (UUID) | PK           |
-| name      | String        |              |
-| isActive  | Boolean       | default true |
-| createdAt | Long          | epoch millis |
-
 ## Account
 
 | Columna              | Tipo          | Notas                                                |
 |----------------------|---------------|------------------------------------------------------|
 | id                   | String (UUID) | PK                                                   |
-| spaceId              | String        | FK → LocalSpace.id, NO ACTION                        |
 | name                 | String        |                                                      |
 | type                 | String        | `CASH` / `BANK` / `OTHER_NON_CREDIT` / `CREDIT_CARD` |
 | openingBalanceMinor  | Long          | saldo inicial (o deuda inicial para tarjeta)         |
@@ -49,14 +39,6 @@ IDs internos: `String` UUID. Todas las tablas tienen `id: String` como PK.
 
 Índice: `(categoryId)`.
 
-## Person
-
-| Columna  | Tipo          | Notas        |
-|----------|---------------|--------------|
-| id       | String (UUID) | PK           |
-| name     | String        |              |
-| isActive | Boolean       | default true |
-
 ## Movement
 
 | Columna       | Tipo          | Notas                                         |
@@ -68,13 +50,10 @@ IDs internos: `String` UUID. Todas las tablas tienen `id: String` como PK.
 | date          | String        | `YYYY-MM-DD`, >= account.openingDate          |
 | categoryId    | String        | FK → Category.id, NO ACTION                   |
 | subcategoryId | String?       | FK → Subcategory.id, NO ACTION, nullable      |
-| personId      | String?       | FK → Person.id, NO ACTION, nullable           |
-| isVoided      | Boolean       | default false                                 |
-| voidedAt      | Long?         |                                               |
 | note          | String?       |                                               |
 | createdAt     | Long          |                                               |
 
-Índices: `(accountId, date)`, `(categoryId)`, `(subcategoryId)`, `(personId)`, `(isVoided)`.
+Índices: `(accountId, date)`, `(categoryId)`, `(subcategoryId)`.
 
 ## Transfer
 
@@ -85,7 +64,6 @@ IDs internos: `String` UUID. Todas las tablas tienen `id: String` como PK.
 | destinationAccountId | String        | FK → Account.id, NO ACTION                       |
 | amountMinor          | Long          | > 0                                              |
 | date                 | String        | `YYYY-MM-DD`                                     |
-| isVoided             | Boolean       | default false (reservado para incremento futuro) |
 | createdAt            | Long          |                                                  |
 
 Índices: `(sourceAccountId)`, `(destinationAccountId)`, `(date)`.
@@ -128,8 +106,6 @@ Restricción: al menos uno de `categoryId` o `subcategoryId` no es null. Índice
 | accountId  | String        | FK → Account.id, NO ACTION                 |
 | totalMinor | Long          | > 0; debe igualar suma de partidas         |
 | date       | String        | `YYYY-MM-DD`                               |
-| personId   | String?       | FK → Person.id, nullable; persona heredada |
-| isVoided   | Boolean       | default false                              |
 | createdAt  | Long          |                                            |
 
 Índice: `(accountId, date)`.
@@ -145,13 +121,9 @@ Restricción: al menos uno de `categoryId` o `subcategoryId` no es null. Índice
 | amountMinor     | Long          | > 0                                    |
 | quantity        | Int?          | nullable; si se usa cantidad×precio    |
 | unitPriceMinor  | Long?         | nullable; si se usa cantidad×precio    |
-| personId        | String?       | FK → Person.id, nullable               |
-| personInherited | Boolean       | default true; true = hereda del ticket |
 | note            | String?       |                                        |
 
 Índice: `(ticketId)`.
-
-**Nota sobre herencia de persona**: cuando `personInherited=true`, el `personId` efectivo es el `Ticket.personId`. Cambiar la persona del ticket solo actualiza las partidas con `personInherited=true`. Las partidas con `personInherited=false` conservan su `personId` explícito.
 
 ## CardPayment
 
@@ -183,30 +155,6 @@ Restricción: al menos uno de `categoryId` o `subcategoryId` no es null. Índice
 Índice: `(originalMovementId)`, `(accountId)`.
 
 **Nota**: reembolso a tarjeta = `Refund` con `isCardRefund=true` y `accountId` apuntando a la cuenta de tarjeta. Reduce la deuda, no crea `CardPayment` ni `Movement`.
-
-## SharedExpense
-
-| Columna       | Tipo          | Notas                     |
-|---------------|---------------|---------------------------|
-| id            | String (UUID) | PK                        |
-| payerPersonId | String        | FK → Person.id, NO ACTION |
-| totalMinor    | Long          | > 0                       |
-| date          | String        | `YYYY-MM-DD`              |
-| note          | String?       |                           |
-| createdAt     | Long          |                           |
-
-## SharedExpenseAllocation
-
-| Columna         | Tipo          | Notas                                             |
-|-----------------|---------------|---------------------------------------------------|
-| id              | String (UUID) | PK                                                |
-| sharedExpenseId | String        | FK → SharedExpense.id, NO ACTION                  |
-| debtorPersonId  | String        | FK → Person.id, NO ACTION                         |
-| assignedMinor   | Long          | > 0; suma de asignaciones = totalMinor            |
-| paidMinor       | Long          | default 0; pagos parciales acumulados             |
-| pendingMinor    | Long          | calculado o derivado; no persistir si se prefiere |
-
-Índice: `(sharedExpenseId)`, `(debtorPersonId)`.
 
 ## DebtSettlement
 
@@ -246,13 +194,13 @@ El respaldo es un archivo contenedor (ZIP/JSON/binario), no una tabla. Su estruc
 
 | Versión | Cambio                                                 |
 |---------|--------------------------------------------------------|
-| 1       | LocalSpace, Account, Category, Subcategory             |
+| 1       | Account, Category, Subcategory             |
 | 2       | Movement                                               |
 | 3       | Transfer                                               |
-| 4       | BalanceAdjustment, Budget, Person                      |
+| 4       | BalanceAdjustment, Budget                      |
 | 5       | Ticket, TicketPart                                     |
 | 6       | CardPayment, Refund                                    |
-| 7       | SharedExpense, SharedExpenseAllocation, DebtSettlement |
+| 7       | DebtSettlement |
 | 8       | ImportReport                                           |
 
 Cada migración debe probarse con datos existentes según `TEST_PLAN.md` (pruebas 68, 74, 84).

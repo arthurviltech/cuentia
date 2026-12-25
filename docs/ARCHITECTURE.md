@@ -51,5 +51,5 @@ respaldo sin cifrar.
 
 ## Futuro
 
-Backend y API en P2; desacoplar dominio de Java/Spring Boot o C#/ASP.NET
+Backend y API en P3; desacoplar dominio de Java/Spring Boot o C#/ASP.NET
 Core, aún no decidido.
