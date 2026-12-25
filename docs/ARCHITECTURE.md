@@ -1,55 +1,43 @@
 # Arquitectura
 
-## Stack y capas
+## Capas
 
-Android nativo, Kotlin, Jetpack Compose, Room. Capas: - Presentación:
-pantallas, navegación, estado y validación visual. - Dominio: casos de
-uso y reglas financieras puras. - Datos: Room, DAOs, repositorios,
-migraciones, archivos de intercambio y respaldo.
+- **Presentación:** Jetpack Compose, navegación, formularios, estado visual
+  y accesibilidad.
+- **Dominio:** reglas puras para tipos de cuenta, importes, saldos,
+  categorías y transferencias.
+- **Datos:** Room, DAOs, repositorios y migraciones.
 
-Room es la fuente de verdad local; informes y presupuestos se calculan
-desde el estado válido actual.
+Room es la fuente de verdad local. La aplicación no necesita red ni
+servicios remotos en Fase 1.
 
-Las consultas de saldo que combinan movimientos y transferencias usan una
-transacción de lectura Room para observar una sola instantánea. Las
-operaciones que validan saldo y luego escriben mantienen sus lecturas dentro
-de la misma transacción de escritura.
+## Cálculo financiero
 
-## Atomicidad requerida
+Un componente de dominio común deriva saldos desde apertura, movimientos y
+transferencias:
 
-Transacciones para operaciones relacionadas. La transferencia se guarda
-como una fila con dos referencias de cuenta, y un cálculo común deriva su
-efecto junto al historial de movimientos sin duplicarla en informes de
-ingresos/gastos. Mantener atomicidad para la creación y reservar futuras
-ediciones/anulaciones relacionadas para sus respectivos incrementos.
-Aplicar también transacciones para edición/anulación de tickets y partidas,
-pago de tarjeta y actualización de ambos saldos,
-ajuste directo y su auditoría en la misma operación,
-edición de movimientos, reembolsos con validación de compra,
-liquidaciones/compensaciones y cambios relacionados de deuda.
+- Efectivo/banco suma ingresos y transferencias recibidas, y resta gastos
+  y transferencias enviadas.
+- Tarjeta suma compras a deuda y resta pagos recibidos.
+- El total principal suma solo cuentas `CASH` y `BANK`; deuda se presenta
+  aparte.
 
-Restauración: validar antes, copia previa obligatoria y recuperación de
-mejor esfuerzo si falla el reemplazo. No prometer rollback completo.
+Usar aritmética exacta con `Long`; detectar desbordamiento y mostrar error
+explícito. No duplicar saldos calculados como estado persistido.
 
-## Integridad
+## Atomicidad
 
-IDs internos estables, migraciones Room explícitas y probadas,
-formato/esquema de respaldo versionado. Dinero como `Long` en unidades
-menores. Cálculos centrales compartidos por saldos, presupuestos e
-informes. El catálogo global de categorías se valida en dominio; las
-validaciones que leen el estado de una categoría y su subcategoría se
-ejecutan dentro de una transacción de repositorio. Los consumidores
-futuros validan estado y tipo junto con la escritura de sus referencias.
-No logs con información financiera sensible.
+Para registrar transferencia o pago, validar cuentas, fecha, importe y
+deuda dentro de la misma transacción Room que inserta la fila única.
+Para registrar movimiento, validar tipo de cuenta y categoría antes de
+insertar. Si una escritura falla, no dejar efectos parciales.
 
-## Seguridad
+## Historial, seguridad y migraciones
 
-P0 depende principalmente de la seguridad del dispositivo; no incluye
-PIN/biometría propios ni cifrado específico de la base local. El
-respaldo cifrado con contraseña es independiente. Advertir sobre
-respaldo sin cifrar.
+Movimientos y transferencias guardados no se editan ni eliminan en Fase 1.
+IDs estables; conservar historial. No registrar notas, nombres de
+categorías ni importes financieros en logs. Probar migraciones Room desde
+el esquema existente y preservar cuentas y registros locales.
 
-## Futuro
-
-Backend y API en P3; desacoplar dominio de Java/Spring Boot o C#/ASP.NET
-Core, aún no decidido.
+La Fase 1 depende de la seguridad del dispositivo. No incluye login
+remoto ni sincronización. La IA no procesa datos financieros en esta fase.

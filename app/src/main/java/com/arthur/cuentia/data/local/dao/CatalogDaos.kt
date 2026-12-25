@@ -58,6 +58,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<CategoryEntity>>
 
+    @Query("SELECT * FROM categories ORDER BY name COLLATE NOCASE ASC")
+    suspend fun getAllOnce(): List<CategoryEntity>
+
     @Query("SELECT * FROM categories WHERE type = :type AND isActive = 1 ORDER BY name COLLATE NOCASE ASC")
     fun observeActiveByType(type: String): Flow<List<CategoryEntity>>
 

@@ -1,55 +1,48 @@
 # Plan de implementación
 
-No iniciar sin autorización explícita.
+No iniciar una fase sin autorización explícita. La terminología vigente es
+Fase 1, Fase 2, etc.; no usar P0/P1/P2 como sinónimos en nuevos documentos.
 
-## Etapa 0: cerrar especificación
+## Etapa 0: definición
 
-La matriz de operaciones permitidas por tipo de cuenta ya está
-aprobada y documentada en `RISKS_AND_DECISIONS.md`, junto con la cuenta
-predeterminada por espacio, el flujo de pago de tarjeta y el redondeo de
-repartos. No quedan decisiones de producto pendientes para cerrar esta
-etapa; los detalles técnicos de respaldo/importación se resuelven durante
-diseño sin cambiar las reglas aprobadas. Esta actualización documental
-no autoriza por sí misma la generación o modificación de código fuente.
+Consolidar alcance y criterios de aceptación de la Fase 1. Las decisiones
+de tipos de cuenta, saldos negativos, categorías iniciales, tarjetas y
+transferencias quedan en `PROJECT_SPEC.md`, `BUSINESS_RULES.md` y
+`RISKS_AND_DECISIONS.md`. Esta documentación no autoriza por sí sola
+cambios de código.
 
-## Etapa 1: base local
+## Fase 1: MVP local
 
-Proyecto Android Kotlin/Compose, Room, capas, navegación, migraciones y
-pruebas. Espacios, cuentas, saldo inicial y catálogo global de categorías
-y subcategorías, inicialmente vacío y sin seed. El catálogo no incorpora
-movimientos, partidas, presupuestos ni informes en esta etapa.
+1. Base Room sin espacios: cuentas de efectivo, banco y tarjeta, categorías
+   con iconos y movimientos.
+2. Flujos de alta y consulta de cuenta; saldo inicial/deuda inicial.
+3. Registro de ingresos/gastos y cálculo derivado de saldos.
+4. Transferencias entre cuentas de dinero y pagos de tarjeta modelados como
+   transferencia hacia tarjeta.
+5. Pantallas Compose con UX y paleta definidas en `UI_UX_SPEC.md`.
+6. Pruebas de reglas monetarias, atomicidad, persistencia y escenarios de
+   tarjeta/transferencia antes de dar la fase por completa.
 
-## Etapa 2: operaciones principales
+La migración desde el prototipo que contiene espacios debe conservar
+cuentas y datos locales existentes. No se permite borrar la base ni usar
+una migración destructiva como atajo.
 
-Ingresos/gastos, edición/anulación, transferencias entre cuentas no
-crediticias, ajustes auditables,
-presupuestos, historial, dashboard, informes, personas y tickets
-divididos.
+## Fase 2: gestión e información
 
-## Etapa 3: funciones financieras y resiliencia
+Propuesta, requiere alcance aprobado: edición y anulación lógica, gestión
+extendida de cuentas/categorías, presupuestos, informes y CSV.
 
-Tarjetas básicas, pagos sin doble conteo, reembolsos, gastos
-compartidos/deudas, respaldo y restauración con pruebas de fallos.
+## Fase 3: resiliencia y operaciones ampliadas
 
-## Etapa 4: intercambio tabular
+Propuesta, requiere alcance aprobado: respaldo/restauración, XLSX, tickets,
+reembolsos, gastos compartidos y ampliaciones de tarjeta.
 
-CSV/TXT/XLSX, filtros, manifiesto, vista previa, validación, duplicados
-candidatos e informe de importación. Es requisito obligatorio de la
-primera distribución P0; esta etapa solo establece orden de trabajo y no
-autoriza publicar la primera versión sin intercambio tabular.
+## Fase 4: conectividad/IA evaluada
 
-## Etapa 5: P1
+Solo tras decisión de producto y privacidad: backend, sincronización,
+aplicación web o funciones de IA. No incluye integración bancaria
+automática. La conciliación local, si se aprueba, compara registros ya
+guardados/importados localmente.
 
-MSI, intereses/comisiones, fechas de corte/vencimiento, recordatorios y
-conciliación automática de movimientos locales. La conciliación local no
-incluye conexión a bancos ni descarga automática de movimientos.
-
-## Etapa 6: P2
-
-Definir y, tras aprobación, implementar backend/API, autenticación remota,
-sincronización entre dispositivos y web. La conexión automática con bancos
-y la sincronización de movimientos bancarios requieren una decisión de
-producto explícita independiente; no quedan autorizadas por esta etapa.
-
-Cada etapa requiere pruebas automatizadas de reglas afectadas,
-migraciones probadas y resumen de cambios.
+Cada fase futura debe incluir reglas, migraciones, pruebas de fallos,
+criterios UX y una revisión de privacidad antes de implementarse.
