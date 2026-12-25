@@ -8,29 +8,35 @@ afirmar éxito si una operación falla.
 
 ## Inicio
 
-Permitir crear cuenta "Efectivo" con MXN \$0 o iniciar sin cuentas.
-El catálogo global de categorías empieza vacío; no ofrece seed ni
-categorías predefinidas. Las categorías y subcategorías inactivas se
-conservan para las referencias históricas y estas siguen contando en
-informes y presupuestos históricos. Personas manuales. No solicitar
-permiso de notificaciones en P0.
+En Inicio, mostrar el monto total y el selector de gastos e ingresos,
+conservando su comportamiento actual. Eliminar exclusivamente la gráfica
+circular por categorías. Mantener la visualización de gastos por categoría:
+cada fila muestra icono, nombre y monto gastado. No mostrar porcentajes,
+barras de proporción ni gráficas de distribución en Inicio. Los porcentajes
+de consumo y los indicadores de límites pertenecen a Presupuestos. Usar
+datos reales de la aplicación, sin importes ficticios.
 
-## Dashboard, cuentas y espacios
+Usar la paleta de marca: verde `#00A878`, azul eléctrico `#3867F5`, coral
+`#F04465`, violeta `#963EEA`, amarillo `#F5B800` y turquesa `#00B8C8`.
+Aplicar colores saturados a iconos, acciones y elementos destacados, con
+fondos claros, tarjetas limpias y texto oscuro. El amarillo puede aparecer
+en iconos y acentos sobre fondos claros; evitarlo como texto pequeño si el
+contraste no es suficiente.
+
+Permitir crear cuenta "Efectivo" con MXN \$0. Las categorías y subcategorías inactivas se
+conservan para las referencias históricas y estas siguen contando en
+informes y presupuestos históricos.
+
+## Dashboard, cuentas
 
 Mostrar `Total` como agregado de cuentas activas en espacios activos;
 opción para ocultar importes. Distinguir saldo inicial de saldo actual.
-Cuentas/espacios con historial se desactivan. En creación y edición de
-cuentas no crediticias, mostrar «Permitir saldo negativo», activado por
-defecto en cuentas nuevas. Si la opción se desactiva durante la creación,
-rechazar un saldo inicial negativo. Explicar que, si está desactivada, se
+Cuentas con historial se desactivan. Explicar que, si está desactivada, se
 rechazan operaciones nuevas y ediciones que dejarían saldo negativo; la
 anulación lógica siempre se permite para corregir el historial, aunque el
 saldo recalculado quede negativo. No permitir desactivar la opción mientras
-el saldo actual sea negativo y explicar el motivo. La opción no se muestra
-para tarjetas de crédito. La cuenta predeterminada
-se configura por espacio y siempre debe ser una cuenta activa de ese
-espacio. Si deja de ser válida, solicitar otra o elegir una cuenta activa
-válida del mismo espacio.
+el saldo actual sea negativo y explicar el motivo. La cuenta predeterminada siempre debe ser una cuenta activa. Si deja de ser válida, solicitar otra o elegir una cuenta activa
+válida.
 
 ## Movimientos y tickets
 
@@ -56,6 +62,15 @@ pendiente. Comunicar que el pago reduce deuda y no genera gasto
 adicional. MSI y recordatorios fuera
 de P0. En gastos compartidos mostrar pagador, asignaciones y saldos de
 deuda; liquidaciones no aparecen como ingresos/gastos.
+
+La pantalla P0 mínima de tarjetas permite consultar tarjetas y deuda
+pendiente, abrir detalle, crear una tarjeta con deuda inicial no negativa,
+crear el espacio/cuenta de origen que requiere la instalación inicial y
+registrar un pago con fecha, tarjeta, cuenta de origen e importe. Los
+pagos pueden usar una cuenta de otro espacio cuando ambas cuentas y ambos
+espacios estén activos. La UI delega validación y persistencia a los casos
+de uso; no incluye límites de crédito, crédito disponible, MSI, corte ni
+vencimiento.
 
 ## Informes
 
